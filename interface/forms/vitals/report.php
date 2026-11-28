@@ -14,6 +14,7 @@
 
 use OpenEMR\BC\Utilities;
 use OpenEMR\Core\OEGlobalsBag;
+use OpenEMR\Common\Utils\MeasurementUtils;
 
 require_once(__DIR__ . "/../../globals.php");
 
@@ -92,7 +93,7 @@ function vitals_report($pid, $encounter, $cols, $id, $print = true)
                 }
             } elseif ($key == "Weight") {
                 $value = floatval($value);
-                $convValue = number_format($value * 0.45359237, 2);
+                $convValue = MeasurementUtils::lbToKg($value);
                 $vitals .= "<td><div class='font-weight-bold d-inline-block'>" . xlt($key) . ": </div></td><td><div class='text' style='display:inline-block'>";
                 // show appropriate units
                 $mode = OEGlobalsBag::getInstance()->get('us_weight_format');
@@ -109,7 +110,7 @@ function vitals_report($pid, $encounter, $cols, $id, $print = true)
                 $vitals .= "</div></td>";
             } elseif (in_array($key, ["Height", "Waist Circ", "Head Circ"])) {
                 $value = floatval($value);
-                $convValue = number_format(round($value * 2.54, 1), 2);
+                $convValue = MeasurementUtils::inchesToCm($value);
                 // show appropriate units
                 if (OEGlobalsBag::getInstance()->get('units_of_measurement') == 2) {
                     $vitals .= "<td><div class='font-weight-bold d-inline-block'>" . xlt($key) . ": </div></td><td><div class='text' style='display:inline-block'>" . text($convValue) . " " . xlt('cm') . " (" . text($value) . " " . xlt('in')  . ")</div></td>";
@@ -122,7 +123,7 @@ function vitals_report($pid, $encounter, $cols, $id, $print = true)
                 }
             } elseif ($key == "Temperature") {
                 $value = floatval($value);
-                $convValue = number_format((($value - 32) * 0.5556), 2);
+                $convValue = MeasurementUtils::fhToCelsius($value);
                 // show appropriate units
                 if (OEGlobalsBag::getInstance()->get('units_of_measurement') == 2) {
                     $vitals .= "<td><div class='font-weight-bold d-inline-block'>" . xlt($key) . ": </div></td><td><div class='text' style='display:inline-block'>" . text($convValue) . " " . xlt('C') . " (" . text($value) . " " . xlt('F')  . ")</div></td>";
