@@ -46,8 +46,10 @@ use OpenEMR\Common\Csrf\CsrfUtils;
 use OpenEMR\Common\Http\CurrentRequest;
 use OpenEMR\Common\Session\PatientSessionUtil;
 use OpenEMR\Common\Session\SessionWrapperFactory;
+use OpenEMR\Common\Utils\MeasurementUtils;
 use OpenEMR\Core\OEGlobalsBag;
 use OpenEMR\Services\VitalsService;
+
 
 $session = SessionWrapperFactory::getInstance()->getActiveSession();
 CsrfUtils::checkCsrfInput(INPUT_GET, dieOnFail: true);
@@ -136,12 +138,13 @@ function unitsDist($dist): string
 // convert vitals service data to US values for graphing
 function convertHeightToUs($height): float
 {
-    return $height * 0.393701;
+    return (float) str_replace(',', '', MeasurementUtils::inchesToCm($height));
 }
 
 function convertWeightToUs($weight): float
 {
-    return $weight * 2.20462262185;
+    return (float) str_replace(',', '', MeasurementUtils::kgToLb($weight));
+
 }
 /******************************/
 /******************************/
